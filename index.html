@@ -139,7 +139,7 @@ const STEPS=[
  {t:"Texto e informações da capa",d:"Títulos e textos provisórios também ajudam a prever o escopo.",sub:1,show:a=>any(a.q07,CAPA),qs:[
   Q(26,"Os textos que devem aparecer na capa já estão definidos?","single",{r:1,o:["Sim, estão definidos","Ainda estão sendo preparados"]})]},
  {t:"Materiais disponíveis",d:"Selecione o que já pode ser disponibilizado.",qs:[
-  Q(27,"O que você já possui?","multi",{o:["Logotipo ou identidade visual","Paleta de cores/manual da marca","Fotografias","Ilustrações","Arquivos editáveis","Imagens/fontes com licença de uso","ISBN ou ficha catalográfica","Dados da editora","Contatos ou redes sociais","Texto de contracapa ou apresentação","Outros materiais"]}),
+  Q(27,"O que você já possui?","multi",{o:["Paleta de cores","Fotografias","Ilustrações","Arquivos editáveis","Imagens/fontes com licença de uso","ISBN ou ficha catalográfica","Dados da editora","Contatos ou redes sociais","Texto de contracapa ou apresentação","Outros materiais"]}),
   Q(28,"Quais outros materiais?","text",{s:a=>has(a.q27,"Outros materiais")}),
   Q(29,"Seus arquivos (opcional)","file",{h:"Anexe imagens e arquivos de referência.",acc:".pdf,.indd,.ai,.eps,.svg,.png,.jpg,.jpeg,.zip",s:a=>(a.q27||[]).length>0}),
   Q(30,"Há materiais ainda pendentes?","single",{r:1,o:SN}),
