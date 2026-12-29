@@ -331,6 +331,7 @@ async function send(){
   const total=fileList.reduce((s,x)=>s+x.f.size,0);
   if(total>LIMITE_ANEXOS_MB*1048576){box.innerHTML=`<div class="msg">Os anexos somam ${(total/1048576).toFixed(1)} MB e o limite é ${LIMITE_ANEXOS_MB} MB. Remova ou compacte alguns arquivos (.zip) e tente de novo. Suas respostas continuam salvas.</div>`;return}
   if(EMAIL_DESTINO.startsWith("SEU-EMAIL")){box.innerHTML=`<div class="msg">Envio ainda não configurado: edite EMAIL_DESTINO no código da página.</div>`;return}
+  if(!/^https?:$/.test(location.protocol)){box.innerHTML=`<div class="msg">O envio só funciona com a página publicada na internet (endereço começando com https://). Suas respostas continuam salvas.</div>`;return}
   const fd=new FormData(),pad=n=>String(n).padStart(2,"0");
   btn.disabled=true;btn.textContent="Enviando…";
   box.innerHTML=`<div class="msg" role="status">Enviando seu briefing. Não feche esta página.</div>`;
@@ -356,9 +357,12 @@ async function send(){
   }
   fd.append("Arquivos enviados",nomes.join("; ")||"(nenhum)");
   fd.append("Enviado em",new Date().toLocaleString("pt-BR"));
-  const fr=document.createElement("iframe");fr.name="envio_frame";fr.style.display="none";document.body.appendChild(fr);
-  const form=document.createElement("form");form.method="POST";form.enctype="multipart/form-data";form.style.display="none";form.target="envio_frame";
+  /* O FormSubmit só volta para esta página (_next) quando aceita o envio.
+     Se recusar, a mensagem de erro dele aparece na tela. */
+  const form=document.createElement("form");form.method="POST";form.enctype="multipart/form-data";form.style.display="none";
   form.action="https://formsubmit.co/"+encodeURIComponent(EMAIL_DESTINO);
+  const volta=location.origin+location.pathname;
+  fd.append("_next",volta+"?enviado=1");fd.append("_url",volta);
   for(const [k,v] of fd.entries()){
     const i=document.createElement("input");i.name=k;
     if(v instanceof File){i.type="file";const dt=new DataTransfer();dt.items.add(v);i.files=dt.files}
@@ -366,18 +370,11 @@ async function send(){
     form.appendChild(i);
   }
   document.body.appendChild(form);
-  const fim=ok=>{clearTimeout(tm);fr.onload=null;form.remove();fr.remove();
-    if(ok){box.innerHTML="";done=asText();try{localStorage.removeItem(STORE)}catch(e){}
-      F.querySelectorAll(".panel").forEach(p=>p.hidden=p.dataset.s!=="done");
-      $("#rail").innerHTML="";$("#top").innerHTML="";window.scrollTo({top:0})}
-    else box.innerHTML=`<div class="msg">Não foi possível confirmar o envio. Suas respostas continuam salvas nesta página: confira a conexão e tente novamente.</div>`;
-    btn.disabled=false;btn.textContent="Enviar briefing"};
-  const tm=setTimeout(()=>fim(false),120000);
+  save();
   form.submit();
-  fr.onload=()=>fim(true);
-  return;
-  btn.disabled=false;btn.textContent="Enviar briefing";
 }
+/* Ao voltar pelo botão "Voltar" do navegador, libera o botão de novo. */
+window.addEventListener("pageshow",e=>{if(!e.persisted)return;$("#sm").innerHTML="";const b=$("#send");b.disabled=false;b.textContent="Enviar briefing"});
 
 if(/[?&]enviado=1/.test(location.search)){
   doneMode=true;done=asText();try{localStorage.removeItem(STORE)}catch(e){}
