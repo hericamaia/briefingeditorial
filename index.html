@@ -86,10 +86,9 @@ nav{display:none}
 
 <script>
 /* ====== CONFIGURAÇÃO ======
-   1) Troque pelo SEU e-mail. Na primeira vez que alguém enviar, o FormSubmit manda um e-mail
-      de ativação para este endereço: clique no link e pronto.
-   2) A página precisa estar hospedada (não funciona abrindo o arquivo direto no computador). */
-const EMAIL_DESTINO = "hericamaiade.araujo@gmail.com";
+   1) Publique o arquivo Code.gs no Google Apps Script (o e-mail de destino fica lá).
+   2) Cole abaixo o endereço do app da Web, que termina em /exec. */
+const URL_SCRIPT = "COLE_AQUI_O_ENDERECO_DO_SCRIPT";
 const LIMITE_ANEXOS_MB = 10;
 const STORE = "briefing_editorial_v1";
 
@@ -330,17 +329,12 @@ async function send(){
   const fileList=collect().flatMap(g=>g.items).filter(x=>x.q.type==="file").flatMap(x=>(FILES[x.q.id]||[]).map(f=>({q:x.q,f})));
   const total=fileList.reduce((s,x)=>s+x.f.size,0);
   if(total>LIMITE_ANEXOS_MB*1048576){box.innerHTML=`<div class="msg">Os anexos somam ${(total/1048576).toFixed(1)} MB e o limite é ${LIMITE_ANEXOS_MB} MB. Remova ou compacte alguns arquivos (.zip) e tente de novo. Suas respostas continuam salvas.</div>`;return}
-  if(EMAIL_DESTINO.startsWith("SEU-EMAIL")){box.innerHTML=`<div class="msg">Envio ainda não configurado: edite EMAIL_DESTINO no código da página.</div>`;return}
-  if(!/^https?:$/.test(location.protocol)){box.innerHTML=`<div class="msg">O envio só funciona com a página publicada na internet (endereço começando com https://). Suas respostas continuam salvas.</div>`;return}
+  if(!URL_SCRIPT.startsWith("https://")){box.innerHTML=`<div class="msg">Envio ainda não configurado: cole o endereço do script em URL_SCRIPT, no código da página.</div>`;return}
   const fd=new FormData(),pad=n=>String(n).padStart(2,"0");
   btn.disabled=true;btn.textContent="Enviando…";
   box.innerHTML=`<div class="msg" role="status">Enviando seu briefing. Não feche esta página.</div>`;
   await new Promise(r=>setTimeout(r,50));
   const slug=(A.q01||"cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"cliente";
-  fd.append("_subject","Novo briefing editorial: "+(A.q01||"cliente"));
-  fd.append("_template","table");fd.append("_captcha","false");
-  if(A.q02)fd.append("_replyto",A.q02);
-  fd.append("_honey","");
   fd.append("Cliente",A.q01||"");fd.append("E-mail",A.q02||"");fd.append("WhatsApp",A.q04||"");
   fd.append("Resumo","Respostas completas no PDF anexo.");
   const nomes=[];
@@ -357,30 +351,27 @@ async function send(){
   }
   fd.append("Arquivos enviados",nomes.join("; ")||"(nenhum)");
   fd.append("Enviado em",new Date().toLocaleString("pt-BR"));
-  /* O FormSubmit só volta para esta página (_next) quando aceita o envio.
-     Se recusar, a mensagem de erro dele aparece na tela. */
-  const form=document.createElement("form");form.method="POST";form.enctype="multipart/form-data";form.style.display="none";
-  form.action="https://formsubmit.co/"+encodeURIComponent(EMAIL_DESTINO);
-  const volta=location.origin+location.pathname;
-  fd.append("_next",volta+"?enviado=1");fd.append("_url",volta);
-  for(const [k,v] of fd.entries()){
-    const i=document.createElement("input");i.name=k;
-    if(v instanceof File){i.type="file";const dt=new DataTransfer();dt.items.add(v);i.files=dt.files}
-    else{i.type="hidden";i.value=v}
-    form.appendChild(i);
-  }
-  document.body.appendChild(form);
-  save();
-  form.submit();
+  const b64=f=>new Promise((ok,erro)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]||"");r.onerror=erro;r.readAsDataURL(f)});
+  let ok=false;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),120000);
+  try{
+    const anexos=[];
+    for(const [,v] of fd.entries())if(v instanceof File)anexos.push({nome:v.name,tipo:v.type,dados:await b64(v)});
+    /* Sem cabeçalhos extras: o corpo vai como texto, o que o Apps Script aceita de outro site. */
+    const r=await fetch(URL_SCRIPT,{method:"POST",signal:ctl.signal,body:JSON.stringify({
+      assunto:"Novo briefing editorial: "+(A.q01||"cliente"),responderPara:A.q02||"",
+      texto:asText()+"\n\nArquivos enviados: "+(nomes.join("; ")||"(nenhum)"),anexos})});
+    ok=(await r.json()).ok===true;
+  }catch(e){console.error(e)}
+  clearTimeout(tm);
+  if(ok){box.innerHTML="";done=asText();try{localStorage.removeItem(STORE)}catch(e){}
+    F.querySelectorAll(".panel").forEach(p=>p.hidden=p.dataset.s!=="done");
+    $("#rail").innerHTML="";$("#top").innerHTML="";window.scrollTo({top:0})}
+  else box.innerHTML=`<div class="msg">Não foi possível confirmar o envio. Suas respostas continuam salvas: confira a conexão e tente novamente.</div>`;
+  btn.disabled=false;btn.textContent="Enviar briefing";
 }
-/* Ao voltar pelo botão "Voltar" do navegador, libera o botão de novo. */
-window.addEventListener("pageshow",e=>{if(!e.persisted)return;$("#sm").innerHTML="";const b=$("#send");b.disabled=false;b.textContent="Enviar briefing"});
 
-if(/[?&]enviado=1/.test(location.search)){
-  doneMode=true;done=asText();try{localStorage.removeItem(STORE)}catch(e){}
-  history.replaceState(null,"",location.pathname);
-  F.querySelectorAll(".panel").forEach(p=>p.hidden=p.dataset.s!=="done");
-}else show(Math.min(cur,STEPS.length));
+show(Math.min(cur,STEPS.length));
 </script>
 </body>
 </html>
