@@ -137,8 +137,8 @@ const STEPS=[
   Q(24,"Quais informações precisam obrigatoriamente aparecer?","multi",{h:"Marque o que se aplica e acrescente dados específicos no campo que aparecer.",o:["ISBN ou código de barras","Ficha catalográfica","Créditos e direitos autorais","Dados da editora","Preço","Contatos, endereços ou redes sociais","Texto de contracapa ou apresentação","Outras informações"]}),
   Q(25,"Quais dados ou informações?","long",{s:a=>has(a.q24,"Outras informações")})]},
  {t:"Texto e informações da capa",d:"Títulos e textos provisórios também ajudam a prever o escopo.",sub:1,show:a=>any(a.q07,CAPA),qs:[
-  Q(26,"Os textos que devem aparecer na capa já estão definidos?","single",{r:1,o:["Sim, estão definidos","Ainda estão sendo preparados"]}),
-  Q("26b","Quais são os textos da capa?","long",{p:"Ex.: título, subtítulo, nome do autor",s:a=>a.q26==="Sim, estão definidos"})]},
+  Q(26,"Os textos que devem aparecer na capa e contra capa já estão definidos?","single",{r:1,o:["Sim, estão definidos","Ainda estão sendo preparados"]}),
+  Q("26b","Quais são os textos da capa e contra capa?","long",{p:"Ex.: título, subtítulo, nome do autor, sinopse",s:a=>a.q26==="Sim, estão definidos"})]},
  {t:"Materiais disponíveis",d:"Selecione o que já pode ser disponibilizado.",qs:[
   Q(27,"O que você já possui?","multi",{o:["Paleta de cores","Fotografias","Ilustrações","Arquivos editáveis","Imagens/fontes com licença de uso","ISBN ou ficha catalográfica","Dados da editora","Contatos ou redes sociais","Texto de contracapa ou apresentação","Outros materiais"]}),
   Q(28,"Quais outros materiais?","text",{s:a=>has(a.q27,"Outros materiais")}),
