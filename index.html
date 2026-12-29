@@ -104,7 +104,7 @@ const SN=["Sim","Não"], ND="Não sei / a definir";
 const Q=(n,label,type,o={})=>({id:"q"+String(n).padStart(2,"0"),n,label,type,...o});
 const STEPS=[
 {t:"Vamos começar pelo básico",i:"Quem está por trás do projeto e que tipo de trabalho você procura?",secs:[
- {t:"Seus dados",d:"Estas respostas ajudam a compreender o escopo. Tudo será enviado automaticamente ao final.",qs:[
+ {t:"Seus dados",d:"Estas respostas ajudam a compreender o escopo.",qs:[
   Q(1,"Seu nome completo","text",{r:1,p:"Nome e sobrenome"}),
   Q(2,"E-mail principal","email",{r:1,p:"voce@exemplo.com"}),
   Q(3,"Cidade e estado","text",{r:1,p:"Ex.: Goiânia, GO"}),
@@ -136,7 +136,7 @@ const STEPS=[
   Q(23,"Em quais idiomas será publicado? Haverá traduções ou versões?","text",{r:1,p:"Ex.: português; português e inglês"}),
   Q(24,"Quais informações precisam obrigatoriamente aparecer?","multi",{h:"Marque o que se aplica e acrescente dados específicos no campo que aparecer.",o:["ISBN ou código de barras","Ficha catalográfica","Créditos e direitos autorais","Dados da editora","Preço","Contatos, endereços ou redes sociais","Texto de contracapa ou apresentação","Outras informações"]}),
   Q(25,"Quais dados ou informações?","long",{s:a=>has(a.q24,"Outras informações")})]},
- {t:"Texto e informações da capa",d:"Títulos e textos provisórios também ajudam a prever o escopo.",sub:1,show:a=>any(a.q07,CAPA),qs:[
+ {t:"Texto e informações da capa e contra capa",d:"Títulos e textos provisórios também ajudam a prever o escopo.",sub:1,show:a=>any(a.q07,CAPA),qs:[
   Q(26,"Os textos que devem aparecer na capa e contra capa já estão definidos?","single",{r:1,o:["Sim, estão definidos","Ainda estão sendo preparados"]}),
   Q("26b","Quais são os textos da capa e contra capa?","long",{p:"Ex.: título, subtítulo, nome do autor, sinopse",s:a=>a.q26==="Sim, estão definidos"})]},
  {t:"Materiais disponíveis",d:"Selecione o que já pode ser disponibilizado.",qs:[
